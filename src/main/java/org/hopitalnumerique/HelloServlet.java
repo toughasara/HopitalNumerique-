@@ -1,4 +1,4 @@
-package org.hopitalnumerique.hopitalnumerique;
+package org.hopitalnumerique;
 
 import java.io.*;
 

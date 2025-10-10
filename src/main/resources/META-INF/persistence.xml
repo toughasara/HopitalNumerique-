@@ -3,14 +3,22 @@
              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
              xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_2.xsd"
              version="3.2">
-    <persistence-unit name="hopital_pu">
+    <persistence-unit name="hopital_pu" transaction-type="RESOURCE_LOCAL">
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+        <class>org.hopitalnumerique.model.Personne</class>
+        <class>org.hopitalnumerique.model.Patient</class>
+        <class>org.hopitalnumerique.model.Docteur</class>
+        <class>org.hopitalnumerique.model.Departement</class>
+        <class>org.hopitalnumerique.model.Salle</class>
+        <class>org.hopitalnumerique.model.Consultation</class>
 
         <properties>
             <property name="jakarta.persistence.jdbc.driver" value="org.postgresql.Driver"/>
             <property name="jakarta.persistence.jdbc.url" value="jdbc:postgresql://localhost:5432/hopital_numerique"/>
             <property name="jakarta.persistence.jdbc.user" value="postgres"/>
             <property name="jakarta.persistence.jdbc.password" value="9ADOUZEimini5101@"/>
+
             <property name="hibernate.dialect" value="org.hibernate.dialect.PostgreSQLDialect"/>
             <property name="hibernate.hbm2ddl.auto" value="update"/>
             <property name="hibernate.show_sql" value="true"/>
