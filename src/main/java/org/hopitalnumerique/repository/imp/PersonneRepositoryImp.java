@@ -8,8 +8,9 @@ import org.hopitalnumerique.repository.PersonneRepository;
 
 import java.util.Optional;
 
-public class PersonneRepositoryImp extends PersonneRepository {
+public class PersonneRepositoryImp implements PersonneRepository {
 
+    @Override
     public Optional<Personne> findByEmail(String email){
         EntityManager em = DatabaseConfig.getEntityManagerFactory().createEntityManager();
         try {
@@ -24,6 +25,7 @@ public class PersonneRepositoryImp extends PersonneRepository {
         }
     }
 
+    @Override
     public boolean emailExists(String email){
         EntityManager em = DatabaseConfig.getEntityManagerFactory().createEntityManager();
         try {
@@ -38,6 +40,7 @@ public class PersonneRepositoryImp extends PersonneRepository {
         }
     }
 
+    @Override
     public void save(Personne personne){
         EntityManager em = DatabaseConfig.getEntityManagerFactory().createEntityManager();
         EntityTransaction tx = em.getTransaction();
