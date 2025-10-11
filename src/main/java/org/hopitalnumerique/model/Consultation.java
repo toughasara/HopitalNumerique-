@@ -1,5 +1,6 @@
 package org.hopitalnumerique.model;
 import jakarta.persistence.*;
+import org.hopitalnumerique.model.enums.Statut;
 
 import java.time.LocalDate;
 import java.time.LocalTime;

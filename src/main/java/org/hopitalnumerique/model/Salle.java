@@ -1,9 +1,13 @@
 package org.hopitalnumerique.model;
 import jakarta.persistence.*;
+import org.hopitalnumerique.model.enums.Statut;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "salles")
@@ -17,11 +21,6 @@ public class Salle {
 
     @Column(name = "capacite")
     private int capacite;
-
-    @ElementCollection
-    @CollectionTable(name = "salle_creneaux", joinColumns = @JoinColumn(name = "salle_id"))
-    @Column(name = "creneau_occupe")
-    private List<LocalDateTime> creneauxOccupes = new ArrayList<>();
 
     @OneToMany(mappedBy = "salle", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Consultation> consultations = new ArrayList<>();
@@ -58,14 +57,6 @@ public class Salle {
         this.capacite = capacite;
     }
 
-    public List<LocalDateTime> getCreneauxOccupes() {
-        return creneauxOccupes;
-    }
-
-    public void setCreneauxOccupes(List<LocalDateTime> creneauxOccupes) {
-        this.creneauxOccupes = creneauxOccupes;
-    }
-
     public List<Consultation> getConsultations() {
         return consultations;
     }
@@ -74,12 +65,23 @@ public class Salle {
         this.consultations = consultations;
     }
 
-    public void addCreneauOccupe(LocalDateTime creneau) {
-        this.creneauxOccupes.add(creneau);
+    public boolean estDisponible(LocalDate date, LocalTime heure) {
+        return consultations.stream()
+                .noneMatch(consultation ->
+                        consultation.getDate().equals(date) &&
+                                consultation.getHeure().equals(heure) &&
+                                consultation.getStatut() != Statut.ANNULEE
+                );
     }
 
-    public boolean estDisponible(LocalDateTime creneau) {
-        return !this.creneauxOccupes.contains(creneau);
+    public List<LocalDateTime> getCreneauxOccupes() {
+        return consultations.stream()
+                .filter(consultation -> consultation.getStatut() != Statut.ANNULEE)
+                .map(consultation -> LocalDateTime.of(
+                        consultation.getDate(),
+                        consultation.getHeure()
+                ))
+                .collect(Collectors.toList());
     }
 
 }

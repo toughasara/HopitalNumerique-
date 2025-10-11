@@ -1,5 +1,6 @@
 package org.hopitalnumerique.model;
 import jakarta.persistence.*;
+import org.hopitalnumerique.model.enums.Role;
 
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)

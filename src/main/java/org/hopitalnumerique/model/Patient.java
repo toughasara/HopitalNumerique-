@@ -1,6 +1,8 @@
 package org.hopitalnumerique.model;
 
 import jakarta.persistence.*;
+import org.hopitalnumerique.model.enums.Role;
+
 import java.util.ArrayList;
 import java.util.List;
 
