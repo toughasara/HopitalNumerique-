@@ -52,6 +52,9 @@ public class PersonneRepositoryImp implements PersonneRepository {
             }
             throw new RuntimeException("erreur sauvegarde personne :" + e.getMessage(), e);
         }
+        finally {
+            em.close();
+        }
     }
 
     @Override
@@ -68,6 +71,8 @@ public class PersonneRepositoryImp implements PersonneRepository {
         } catch (Exception e) {
             if (tx.isActive()) tx.rollback();
             throw new RuntimeException("Erreur suppression personne: " + e.getMessage(), e);
+        } finally {
+            em.close();
         }
     }
 
@@ -79,6 +84,8 @@ public class PersonneRepositoryImp implements PersonneRepository {
                     .setParameter("email", email.toLowerCase().trim())
                     .getResultList();
             return result.isEmpty() ? Optional.empty() : Optional.of(result.get(0));
+        }  catch (Exception e) {
+            return Optional.empty();
         } finally {
             em.close();
         }

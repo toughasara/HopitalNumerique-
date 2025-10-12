@@ -21,7 +21,6 @@ public class PatientServiceImpl implements PatientService {
     private final PersonneRepository personneRepository = new PersonneRepositoryImp();
     private final PatientMapper patientMapper = PatientMapper.getInstance();
 
-
     @Override
     public Optional<Patient> findPatientById(Long id) {
         return Optional.empty();
