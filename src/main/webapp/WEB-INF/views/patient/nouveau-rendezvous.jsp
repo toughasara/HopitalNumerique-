@@ -31,21 +31,30 @@
         }
         .creneau-horaire {
             padding: 12px;
-            border: 2px solid #dee2e6;
+            border: 2px solid #28a745;
             border-radius: 8px;
             text-align: center;
             cursor: pointer;
             margin: 5px;
             transition: all 0.3s ease;
-            background-color: white;
+            background-color: #f8fff9;
         }
         .creneau-horaire:hover {
-            background-color: #e9ecef;
-            border-color: #007bff;
+            background-color: #e8f5e8;
+            border-color: #218838;
+            transform: translateY(-2px);
+        }
+        .creneau-horaire.selected {
+            background-color: #28a745;
+            color: white;
+            border-color: #1e7e34;
         }
         .card-header {
             background-color: #f8f9fa;
             border-bottom: 1px solid #dee2e6;
+        }
+        .btn:disabled {
+            cursor: not-allowed;
         }
     </style>
 </head>
@@ -108,14 +117,14 @@
                     <div class="card-body">
                         <c:forEach var="jour" items="${calendrierData.prochainsJours}">
                             <div class="jour-calendrier
-                                 ${jour.key.equals(calendrierData.dateSelected) ? 'selected' : ''}
-                                 ${jour.key.equals(calendrierData.aujourdhui) ? 'aujourdhui' : ''}"
+                                 ${calendrierData.dateSelected == jour.key ? 'selected' : ''}
+                                 ${calendrierData.aujourdhui == jour.key ? 'aujourdhui' : ''}"
                                  onclick="changerDate('${jour.key}')">
                                 <div class="fw-bold">${jour.value}</div>
-                                <c:if test="${jour.key.equals(calendrierData.aujourdhui)}">
+                                <c:if test="${calendrierData.aujourdhui == jour.key}">
                                     <small class="text-success">(Aujourd'hui)</small>
                                 </c:if>
-                                <c:if test="${jour.key.equals(calendrierData.dateSelected)}">
+                                <c:if test="${calendrierData.dateSelected == jour.key}">
                                     <small>✓ Sélectionné</small>
                                 </c:if>
                             </div>
@@ -132,38 +141,66 @@
                             <i class="bi bi-clock"></i>
                             Créneaux disponibles -
                             <span class="text-primary">
-                                <fmt:formatDate value="${calendrierData.dateSelected}" pattern="dd/MM/yyyy"/>
+                                <fmt:parseDate value="${calendrierData.dateSelected}" pattern="yyyy-MM-dd" var="parsedDate" />
+                                <fmt:formatDate value="${parsedDate}" pattern="EEEE dd/MM/yyyy"/>
                             </span>
                         </h5>
                     </div>
                     <div class="card-body">
-                        <c:choose>
-                            <c:when test="${not empty calendrierData.creneauxDisponibles}">
-                                <div class="row">
-                                    <c:forEach var="creneau" items="${calendrierData.creneauxDisponibles}">
-                                        <div class="col-xl-3 col-lg-4 col-md-6 mb-3">
-                                            <div class="creneau-horaire">
-                                                <i class="bi bi-clock me-2"></i>
-                                                <strong>${creneau}</strong>
+                        <!-- Formulaire pour la réservation -->
+                        <form id="formRendezVous" action="${pageContext.request.contextPath}/patient/rendezvous/creer" method="post">
+                            <input type="hidden" name="docteurId" value="${docteurId}">
+                            <input type="hidden" name="dateSelected" value="${calendrierData.dateSelected}">
+
+                            <!-- Input pour le motif -->
+                            <div class="mb-4">
+                                <label for="motif" class="form-label fw-bold">
+                                    <i class="bi bi-chat-text"></i> Motif de la consultation
+                                </label>
+                                <textarea class="form-control" id="motif" name="motif" rows="3"
+                                          placeholder="Décrivez brièvement le motif de votre consultation..."
+                                          required></textarea>
+                            </div>
+
+                            <h6 class="mb-3">Sélectionnez un créneau horaire :</h6>
+
+                            <c:choose>
+                                <c:when test="${not empty calendrierData.creneauxDisponibles}">
+                                    <div class="row">
+                                        <c:forEach var="creneau" items="${calendrierData.creneauxDisponibles}">
+                                            <div class="col-xl-3 col-lg-4 col-md-6 mb-3">
+                                                <!-- Créneau disponible -->
+                                                <div class="creneau-horaire"
+                                                     onclick="selectionnerCreneau('${creneau}', this)">
+                                                    <input type="radio" name="creneauSelected" value="${creneau}"
+                                                           id="creneau_${creneau}" style="display: none;">
+                                                    <i class="bi bi-clock me-2 text-success"></i>
+                                                    <strong>${creneau}</strong>
+                                                    <small class="d-block text-success">Disponible</small>
+                                                </div>
                                             </div>
-                                        </div>
-                                    </c:forEach>
-                                </div>
-                                <div class="mt-3 text-center text-muted">
-                                    <small>
-                                        <i class="bi bi-info-circle"></i>
-                                        Cliquez sur un créneau pour réserver (fonctionnalité à venir)
-                                    </small>
-                                </div>
-                            </c:when>
-                            <c:otherwise>
-                                <div class="text-center py-5">
-                                    <i class="bi bi-calendar-x text-muted" style="font-size: 3rem;"></i>
-                                    <h5 class="text-muted mt-3">Aucun créneau disponible</h5>
-                                    <p class="text-muted">Aucun créneau n'est disponible pour le docteur à cette date.</p>
-                                </div>
-                            </c:otherwise>
-                        </c:choose>
+                                        </c:forEach>
+                                    </div>
+
+                                    <!-- Bouton de soumission -->
+                                    <div class="mt-4 text-center">
+                                        <button type="submit" id="btnReserver" class="btn btn-primary btn-lg" disabled>
+                                            <i class="bi bi-calendar-check"></i> Confirmer le rendez-vous
+                                        </button>
+                                    </div>
+                                </c:when>
+                                <c:otherwise>
+                                    <div class="text-center py-5">
+                                        <i class="bi bi-calendar-x text-muted" style="font-size: 3rem;"></i>
+                                        <h5 class="text-muted mt-3">Aucun créneau disponible</h5>
+                                        <p class="text-muted">Aucun créneau n'est disponible pour le docteur à cette date.</p>
+                                        <a href="${pageContext.request.contextPath}/patient/docteurs" class="btn btn-outline-primary mt-3">
+                                            <i class="bi bi-arrow-left"></i> Retour aux docteurs
+                                        </a>
+                                    </div>
+                                </c:otherwise>
+                            </c:choose>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -175,8 +212,65 @@
 <script>
     // Fonction pour changer de date
     function changerDate(date) {
+        console.log('Changement de date:', date);
         window.location.href = '${pageContext.request.contextPath}/patient/rendezvous/nouveau?docteurId=${docteurId}&date=' + date;
     }
+
+    // Fonction pour sélectionner un créneau
+    function selectionnerCreneau(heure, element) {
+        console.log('Sélection créneau:', heure);
+
+        // Désélectionner tous les créneaux
+        document.querySelectorAll('.creneau-horaire').forEach(function(creneau) {
+            creneau.classList.remove('selected');
+        });
+
+        // Sélectionner le créneau cliqué
+        element.classList.add('selected');
+
+        // Cocher le radio button correspondant
+        const radioId = 'creneau_' + heure.replace(/:/g, '');
+        const radio = document.getElementById(radioId);
+        if (radio) {
+            radio.checked = true;
+            console.log('Radio cochée:', radioId);
+        }
+
+        // Activer le bouton de réservation
+        document.getElementById('btnReserver').disabled = false;
+    }
+
+    // Validation du formulaire
+    document.getElementById('formRendezVous').addEventListener('submit', function(e) {
+        const motif = document.getElementById('motif').value.trim();
+        const creneauSelected = document.querySelector('input[name="creneauSelected"]:checked');
+
+        if (!motif) {
+            e.preventDefault();
+            alert('Veuillez saisir le motif de la consultation.');
+            return;
+        }
+
+        if (!creneauSelected) {
+            e.preventDefault();
+            alert('Veuillez sélectionner un créneau horaire.');
+            return;
+        }
+
+        console.log('Formulaire soumis:', {
+            motif: motif,
+            creneau: creneauSelected.value
+        });
+    });
+
+    // Activer/désactiver le bouton en fonction du motif
+    document.getElementById('motif').addEventListener('input', function() {
+        const motif = this.value.trim();
+        const creneauSelected = document.querySelector('input[name="creneauSelected"]:checked');
+        const btnReserver = document.getElementById('btnReserver');
+
+        btnReserver.disabled = !motif || !creneauSelected;
+    });
 </script>
 </body>
 </html>

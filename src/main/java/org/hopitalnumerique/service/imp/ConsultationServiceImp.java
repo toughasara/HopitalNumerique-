@@ -33,31 +33,28 @@ public class ConsultationServiceImp implements ConsultationService {
 
             List<LocalTime> creneauxDisponibles = consultationRepository.getCreneauxDisponiblesDocteur(docteurId, date);
 
-            Map<LocalDate, String> prochainsJours = getProchainsJours();
-
-            Date dateUtil = java.sql.Date.valueOf(date);
-            Date aujourdhuiUtil = java.sql.Date.valueOf(LocalDate.now());
+            Map<String, String> prochainsJours = getProchainsJours();
 
             result.put("docteur", docteur);
             result.put("creneauxDisponibles", creneauxDisponibles);
             result.put("prochainsJours", prochainsJours);
-            result.put("dateSelected", dateUtil);
-            result.put("aujourdhui", aujourdhuiUtil);
-            
+            result.put("dateSelected", date.toString());
+            result.put("aujourdhui", LocalDate.now().toString());
+
         }catch (Exception e){
             throw new RuntimeException("erreur lorsque de chargement de calendrier : "+e.getMessage(), e);
         }
         return result;
     }
 
-    private Map<LocalDate, String> getProchainsJours() {
-        Map<LocalDate, String> jours = new LinkedHashMap<>();
+    private Map<String, String> getProchainsJours() {
+        Map<String, String> jours = new LinkedHashMap<>();
         LocalDate aujourdhui = LocalDate.now();
 
         for (int i = 0; i < 7; i++) {
             LocalDate jour = aujourdhui.plusDays(i);
             String affichage = jour.getDayOfMonth() + " " + jour.getMonthValue();
-            jours.put(jour, affichage);
+            jours.put(jour.toString(), affichage);
         }
 
         return jours;

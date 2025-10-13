@@ -46,8 +46,7 @@ public class NouveauRendezVousServlet extends HttpServlet {
         }catch (Exception e) {
             e.printStackTrace();
             request.setAttribute("error", "Erreur: " + e.getMessage());
-            request.getRequestDispatcher("/WEB-INF/views/patient/nouveau-rendezvous.jsp")
-                    .forward(request, response);
+            request.getRequestDispatcher("/WEB-INF/views/patient/nouveau-rendezvous.jsp").forward(request, response);
         }
     }
 
