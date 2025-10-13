@@ -16,7 +16,7 @@ public class DocteurServiceImp implements DocteurService {
 
     @Override
     public Optional<Docteur> findById(Long id) {
-        return Optional.empty();
+        return docteurRepository.findById(id);
     }
 
     @Override

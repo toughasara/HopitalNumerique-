@@ -24,7 +24,12 @@ public class DocteurRepositoryImp implements DocteurRepository {
     public Optional<Docteur> findById(Long id) {
         EntityManager em = getEntityManager();
         try {
-            Docteur docteur = em.find(Docteur.class, id);
+            Docteur docteur = em.createQuery(
+                            "SELECT d FROM Docteur d " +
+                                    "LEFT JOIN FETCH d.departement " +  // ⚠️ IMPORTANT: FETCH pour charger le département
+                                    "WHERE d.id = :id", Docteur.class)
+                    .setParameter("id", id)
+                    .getSingleResult();
             return Optional.ofNullable(docteur);
         } finally {
             em.close();
