@@ -21,6 +21,8 @@ public class Patient extends Personne {
     private List<Consultation> consultations = new ArrayList<>();
 
     public Patient() {
+        super();
+        super.setRole(Role.PATIENT);
     }
 
     public Patient(String nom, String prenom, String email, String motDePasse, Double poids, Double taille) {

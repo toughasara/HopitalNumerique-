@@ -1,4 +1,4 @@
-package org.hopitalnumerique.controller;
+package org.hopitalnumerique.controller.patient;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;

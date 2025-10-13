@@ -51,8 +51,31 @@ public class PatientServiceImpl implements PatientService {
     }
 
     @Override
-    public Patient updatePatient(Patient patient) {
-        return null;
+    public Patient updatePatient(Long patientId, PatientRegistrationDTO updateDTO) {
+        if (updateDTO == null) {
+            throw new InvalidDataException("Données de mise à jour manquantes");
+        }
+
+        if (!updateDTO.isValid()) {
+            throw new InvalidDataException("Données de mise à jour invalides");
+        }
+
+        Optional<Patient> patientOpt = patientRepository.findById(patientId);
+        if (patientOpt.isEmpty()) {
+            throw new InvalidDataException("Patient non trouvé");
+        }
+
+        Patient existingPatient = patientOpt.get();
+
+        if (!existingPatient.getEmail().equals(updateDTO.getEmail())) {
+            if (personneRepository.emailExists(updateDTO.getEmail())) {
+                throw new EmailAlreadyExistsException(updateDTO.getEmail());
+            }
+        }
+
+        Patient updatedPatient = patientMapper.updateEntityFromDTO(existingPatient, updateDTO);
+
+        return patientRepository.save(updatedPatient);
     }
 
     @Override

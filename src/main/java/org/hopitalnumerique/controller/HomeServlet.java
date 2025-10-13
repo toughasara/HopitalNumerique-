@@ -15,4 +15,5 @@ public class HomeServlet extends HttpServlet {
             throws ServletException, IOException {
         request.getRequestDispatcher("/WEB-INF/views/home.jsp").forward(request, response);
     }
+
 }

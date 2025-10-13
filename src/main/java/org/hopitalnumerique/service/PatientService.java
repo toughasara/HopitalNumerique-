@@ -10,6 +10,6 @@ public interface PatientService {
     Optional<Patient> findPatientById(Long id);
     List<Patient> findAllPatients();
     Patient registerPatient(PatientRegistrationDTO registrationDTO);
-    Patient updatePatient(Patient patient);
+    Patient updatePatient(Long patientId, PatientRegistrationDTO updateDTO);
     void deletePatient(Long id);
 }
