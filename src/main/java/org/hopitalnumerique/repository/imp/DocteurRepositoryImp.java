@@ -3,12 +3,16 @@ package org.hopitalnumerique.repository.imp;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 import org.hopitalnumerique.config.DatabaseConfig;
+import org.hopitalnumerique.model.Departement;
 import org.hopitalnumerique.model.Docteur;
 import org.hopitalnumerique.model.Patient;
 import org.hopitalnumerique.repository.DocteurRepository;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 public class DocteurRepositoryImp implements DocteurRepository {
 
@@ -69,6 +73,30 @@ public class DocteurRepositoryImp implements DocteurRepository {
         }catch (Exception e){
             if (tx.isActive()) tx.rollback();
             throw new RuntimeException("erreur suppression docteur" + e.getMessage(), e);
+        }finally {
+            em.close();
+        }
+    }
+
+    @Override
+    public Map<Departement, List<Docteur>> getDocteursGroupesParDepartement(){
+        EntityManager em = getEntityManager();
+        try {
+            List<Docteur> docteurs = em.createQuery(
+                                 "SELECT d FROM Docteur d " +
+                                    "LEFT JOIN FETCH d.departement " +
+                                    "WHERE d.departement IS NOT NULL " +
+                                    "ORDER BY d.departement.nom, d.nom, d.prenom", Docteur.class)
+                    .getResultList();
+
+            return docteurs.stream()
+                    .collect(Collectors.groupingBy(
+                            docteur -> docteur.getDepartement(),
+                            LinkedHashMap::new,
+                            Collectors.toList()
+                    ));
+        }catch (Exception e){
+            throw new RuntimeException("erreur lorsque de recupération des docteurs" + e.getMessage(), e);
         }finally {
             em.close();
         }
