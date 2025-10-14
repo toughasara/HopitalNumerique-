@@ -1,5 +1,6 @@
 package org.hopitalnumerique.service;
 
+import org.hopitalnumerique.dto.DocteurDTO;
 import org.hopitalnumerique.model.Departement;
 import org.hopitalnumerique.model.Docteur;
 
@@ -9,10 +10,11 @@ import java.util.Optional;
 
 public interface DocteurService {
 
-    Optional<Docteur> findById(Long id);
-    List<Docteur> findAll();
-    Docteur save(Docteur docteur);
+    Optional<DocteurDTO> findById(Long id);
+    List<DocteurDTO> findAll();
+    void save(DocteurDTO dto);
     void delete(Long id);
     Map<Departement, List<Docteur>> getDocteursGroupesParDepartement();
+    List<DocteurDTO> findByDepartement(Long departementId);
 
 }
