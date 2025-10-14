@@ -39,6 +39,6 @@ public class DepartementServiceImp implements DepartementService {
 
     @Override
     public void delete(Long id) {
-
+        departementRepository.delete(id);
     }
 }

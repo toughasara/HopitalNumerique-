@@ -22,7 +22,6 @@
 
 <div class="container mt-4">
     <div class="row">
-        <!-- Menu latéral -->
         <div class="col-md-3">
             <div class="list-group">
                 <a href="${pageContext.request.contextPath}/admin/dashboard"
@@ -56,14 +55,12 @@
             </div>
         </div>
 
-        <!-- Contenu principal -->
         <div class="col-md-9">
             <div class="card">
                 <div class="card-header">
                     <h4>Tableau de bord Administrateur</h4>
                 </div>
                 <div class="card-body">
-                    <!-- Statistiques globales -->
                     <div class="row mb-4">
                         <div class="col-md-3">
                             <div class="card text-white bg-primary mb-3">
@@ -103,7 +100,6 @@
                         </div>
                     </div>
 
-                    <!-- Alertes et actions rapides -->
                     <div class="row">
                         <div class="col-md-6">
                             <div class="card">
@@ -151,7 +147,6 @@
                         </div>
                     </div>
 
-                    <!-- Consultations récentes -->
                     <div class="mt-4">
                         <h5>Consultations récentes</h5>
                         <div class="table-responsive">

@@ -15,7 +15,7 @@ public class Departement {
     @Column(name = "nom", unique = true,nullable = false)
     private String nom;
 
-    @OneToMany(mappedBy = "departement", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "departement", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<Docteur> docteurs = new ArrayList<>();
 
     public Departement() {
