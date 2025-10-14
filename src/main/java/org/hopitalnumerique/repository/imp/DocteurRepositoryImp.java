@@ -26,7 +26,7 @@ public class DocteurRepositoryImp implements DocteurRepository {
         try {
             Docteur docteur = em.createQuery(
                             "SELECT d FROM Docteur d " +
-                                    "LEFT JOIN FETCH d.departement " +  // ⚠️ IMPORTANT: FETCH pour charger le département
+                                    "LEFT JOIN FETCH d.departement " +
                                     "WHERE d.id = :id", Docteur.class)
                     .setParameter("id", id)
                     .getSingleResult();
@@ -53,7 +53,15 @@ public class DocteurRepositoryImp implements DocteurRepository {
         EntityTransaction tx = em.getTransaction();
         try {
             tx.begin();
-            Docteur saved = em.merge(docteur);
+
+            Docteur saved;
+            if (docteur.getId() == null) {
+                em.persist(docteur);
+                saved = docteur;
+            } else {
+                saved = em.merge(docteur);
+            }
+
             tx.commit();
             return saved;
         }catch (Exception e){

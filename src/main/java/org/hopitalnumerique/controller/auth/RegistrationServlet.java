@@ -1,11 +1,10 @@
-package org.hopitalnumerique.controller;
+package org.hopitalnumerique.controller.auth;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.hopitalnumerique.config.DatabaseConfig;
 import org.hopitalnumerique.config.SecurityConfig;
 import org.hopitalnumerique.dto.PatientRegistrationDTO;
 import org.hopitalnumerique.service.PatientService;
