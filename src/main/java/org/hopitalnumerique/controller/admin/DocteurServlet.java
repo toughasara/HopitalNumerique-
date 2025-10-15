@@ -93,6 +93,8 @@ public class DocteurServlet extends HttpServlet {
 
         if (idparam != null && !idparam.isEmpty()) {
             dto.setId(Long.parseLong(idparam));
+        }else {
+            dto.setMotDePasse(req.getParameter("password"));
         }
 
         docteurService.save(dto);

@@ -42,12 +42,6 @@ public class DocteurServiceImp implements DocteurService {
 
     @Override
     public void save(DocteurDTO dto) {
-
-        if (dto.getId() == null){
-            String password = UUID.randomUUID().toString().substring(0, 8);
-            dto.setMotDePasse(password);
-        }
-
         Docteur docteur = DocteurMapper.toEntity(dto);
 
         if (dto.getDepartementId() != null) {

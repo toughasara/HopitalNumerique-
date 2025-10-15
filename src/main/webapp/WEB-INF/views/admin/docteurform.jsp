@@ -140,6 +140,20 @@
                                        required>
                             </div>
 
+                            <!-- password -->
+                            <div class="mb-3">
+                                <label for="password" class="form-label required">
+                                    <i class="fas fa-envelope me-1 text-primary"></i>Mot de passe
+                                </label>
+                                <input type="password"
+                                       class="form-control"
+                                       id="password"
+                                       name="password"
+                                       value="${docteur.password}"
+                                       placeholder="***********"
+                                       required>
+                            </div>
+
                             <!-- Spécialité -->
                             <div class="mb-3">
                                 <label for="specialite" class="form-label required">
