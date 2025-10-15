@@ -1,6 +1,8 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+
 <html>
 <head>
     <title>Prendre Rendez-vous - Hôpital Numérique</title>
@@ -28,6 +30,12 @@
         .jour-calendrier.aujourdhui {
             border-color: #28a745;
             background-color: #e8f5e8;
+        }
+        .jour-calendrier.dimanche {
+            border-color: #dc3545;
+            background-color: #fff5f5;
+            cursor: not-allowed;
+            opacity: 0.7;
         }
         .creneau-horaire {
             padding: 12px;
@@ -116,16 +124,21 @@
                     </div>
                     <div class="card-body">
                         <c:forEach var="jour" items="${calendrierData.prochainsJours}">
+                            <c:set var="estDimanche" value="${fn:contains(jour.value, '❌')}" />
                             <div class="jour-calendrier
                                  ${calendrierData.dateSelected == jour.key ? 'selected' : ''}
-                                 ${calendrierData.aujourdhui == jour.key ? 'aujourdhui' : ''}"
-                                 onclick="changerDate('${jour.key}')">
+                                 ${calendrierData.aujourdhui == jour.key ? 'aujourdhui' : ''}
+                                 ${estDimanche ? 'dimanche' : ''}"
+                                 onclick="${estDimanche ? '' : 'changerDate(\'' += jour.key += '\')'}">
                                 <div class="fw-bold">${jour.value}</div>
                                 <c:if test="${calendrierData.aujourdhui == jour.key}">
                                     <small class="text-success">(Aujourd'hui)</small>
                                 </c:if>
                                 <c:if test="${calendrierData.dateSelected == jour.key}">
                                     <small>✓ Sélectionné</small>
+                                </c:if>
+                                <c:if test="${estDimanche}">
+                                    <small class="text-danger">Fermé</small>
                                 </c:if>
                             </div>
                         </c:forEach>
@@ -165,6 +178,14 @@
                             <h6 class="mb-3">Sélectionnez un créneau horaire :</h6>
 
                             <c:choose>
+                                <c:when test="${fn:contains(calendrierData.prochainsJours[calendrierData.dateSelected], '❌')}">
+                                <div class="text-center py-5">
+                                        <i class="bi bi-calendar-x text-danger" style="font-size: 3rem;"></i>
+                                        <h5 class="text-danger mt-3">Fermé le dimanche</h5>
+                                        <p class="text-muted">Aucun rendez-vous n'est possible le dimanche.</p>
+                                        <p class="text-muted">Veuillez sélectionner un autre jour de la semaine.</p>
+                                    </div>
+                                </c:when>
                                 <c:when test="${not empty calendrierData.creneauxDisponibles}">
                                     <div class="row">
                                         <c:forEach var="creneau" items="${calendrierData.creneauxDisponibles}">

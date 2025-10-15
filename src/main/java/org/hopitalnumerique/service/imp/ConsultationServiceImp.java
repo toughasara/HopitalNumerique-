@@ -9,6 +9,7 @@ import org.hopitalnumerique.repository.imp.ConsultationRepositoryImp;
 import org.hopitalnumerique.repository.imp.DocteurRepositoryImp;
 import org.hopitalnumerique.service.ConsultationService;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.TextStyle;
@@ -31,7 +32,11 @@ public class ConsultationServiceImp implements ConsultationService {
             Docteur docteur = docteurRepository.findById(docteurId)
                     .orElseThrow(() -> new EntityNotFoundException("Docteur non trouvé avec l'ID : " + docteurId));
 
-            List<LocalTime> creneauxDisponibles = consultationRepository.getCreneauxDisponiblesDocteur(docteurId, date);
+            boolean estDimanche = date.getDayOfWeek() == DayOfWeek.SUNDAY;
+            List<LocalTime> creneauxDisponibles = new ArrayList<>();
+            if (!estDimanche) {
+                creneauxDisponibles = consultationRepository.getCreneauxDisponiblesDocteur(docteurId, date);
+            }
 
             Map<String, String> prochainsJours = getProchainsJours();
 
@@ -54,6 +59,9 @@ public class ConsultationServiceImp implements ConsultationService {
         for (int i = 0; i < 7; i++) {
             LocalDate jour = aujourdhui.plusDays(i);
             String affichage = jour.getDayOfMonth() + " " + jour.getMonthValue();
+            if (jour.getDayOfWeek() == DayOfWeek.SUNDAY) {
+                affichage += " ❌";
+            }
             jours.put(jour.toString(), affichage);
         }
 
