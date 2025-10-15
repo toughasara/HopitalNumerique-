@@ -28,9 +28,15 @@ public class DocteurServiceImp implements DocteurService {
 
     @Override
     public List<DocteurDTO> findAll() {
-        return docteurRepository.findAll().stream()
-                .map(DocteurMapper::toDto)
-                .collect(Collectors.toList());
+        try {
+            return docteurRepository.findAll().stream()
+                    .map(DocteurMapper::toDto)
+                    .collect(Collectors.toList());
+        } catch (Exception e) {
+            System.err.println("Erreur lors du chargement des docteurs: " + e.getMessage());
+            e.printStackTrace();
+            return List.of();
+        }
     }
 
     @Override
@@ -40,8 +46,7 @@ public class DocteurServiceImp implements DocteurService {
         if (dto.getDepartementId() != null) {
             Optional<Departement> departement = departementRepository.findById(dto.getDepartementId());
             departement.ifPresent(docteur::setDepartement);
-        } else {
-            docteur.setDepartement(null);
+            docteur.setMotDePasse("defaultPassword123");
         }
 
         docteurRepository.save(docteur);

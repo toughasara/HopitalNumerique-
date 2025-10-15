@@ -40,7 +40,10 @@ public class DocteurRepositoryImp implements DocteurRepository {
     public List<Docteur> findAll() {
         EntityManager em = getEntityManager();
         try {
-            return em.createQuery("SELECT d FROM Docteur d ORDER BY d.nom, d.prenom", Docteur.class)
+            return em.createQuery(
+                            "SELECT d FROM Docteur d " +
+                                    "LEFT JOIN FETCH d.departement " +
+                                    "ORDER BY d.nom, d.prenom", Docteur.class)
                     .getResultList();
         } finally {
             em.close();

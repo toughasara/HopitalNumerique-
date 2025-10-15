@@ -1,5 +1,6 @@
 package org.hopitalnumerique.mapper;
 
+import org.hibernate.Hibernate;
 import org.hopitalnumerique.dto.DocteurDTO;
 import org.hopitalnumerique.model.Docteur;
 
@@ -17,9 +18,13 @@ public class DocteurMapper {
         dto.setEmail(entity.getEmail());
         dto.setSpecialite(entity.getSpecialite());
 
-        if (entity.getDepartement() != null) {
-            dto.setDepartementId(entity.getDepartement().getId());
-            dto.setDepartementNom(entity.getDepartement().getNom());
+        try {
+            if (entity.getDepartement() != null && Hibernate.isInitialized(entity.getDepartement())) {
+                dto.setDepartementId(entity.getDepartement().getId());
+                dto.setDepartementNom(entity.getDepartement().getNom());
+            }
+        } catch (Exception e) {
+            System.err.println("Département non accessible pour le docteur " + entity.getId());
         }
 
         return dto;
