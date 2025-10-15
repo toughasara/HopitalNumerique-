@@ -3,6 +3,7 @@ package org.hopitalnumerique.mapper;
 import org.hibernate.Hibernate;
 import org.hopitalnumerique.dto.DocteurDTO;
 import org.hopitalnumerique.model.Docteur;
+import org.hopitalnumerique.util.PasswordUtil;
 
 public class DocteurMapper {
 
@@ -40,6 +41,7 @@ public class DocteurMapper {
         entity.setNom(dto.getNom());
         entity.setPrenom(dto.getPrenom());
         entity.setEmail(dto.getEmail());
+        entity.setMotDePasse(PasswordUtil.hashPassword(dto.getMotDePasse()));
         entity.setSpecialite(dto.getSpecialite());
 
         return entity;

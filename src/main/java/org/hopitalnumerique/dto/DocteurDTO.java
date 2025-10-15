@@ -6,6 +6,7 @@ public class DocteurDTO {
     private String prenom;
     private String email;
     private String specialite;
+    private String motDePasse;
     private Long departementId;
     private String departementNom;
 
@@ -33,6 +34,11 @@ public class DocteurDTO {
 
     public String getSpecialite() { return specialite; }
     public void setSpecialite(String specialite) { this.specialite = specialite; }
+
+    public String getMotDePasse() { return motDePasse; }
+    public void setMotDePasse(String motDePasse) {
+        this.motDePasse = motDePasse;
+    }
 
     public Long getDepartementId() { return departementId; }
     public void setDepartementId(Long departementId) { this.departementId = departementId; }

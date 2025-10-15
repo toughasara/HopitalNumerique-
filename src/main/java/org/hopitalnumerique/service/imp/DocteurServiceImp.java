@@ -13,6 +13,7 @@ import org.hopitalnumerique.service.DocteurService;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 public class DocteurServiceImp implements DocteurService {
@@ -41,12 +42,17 @@ public class DocteurServiceImp implements DocteurService {
 
     @Override
     public void save(DocteurDTO dto) {
+
+        if (dto.getId() == null){
+            String password = UUID.randomUUID().toString().substring(0, 8);
+            dto.setMotDePasse(password);
+        }
+
         Docteur docteur = DocteurMapper.toEntity(dto);
 
         if (dto.getDepartementId() != null) {
             Optional<Departement> departement = departementRepository.findById(dto.getDepartementId());
             departement.ifPresent(docteur::setDepartement);
-            docteur.setMotDePasse("defaultPassword123");
         }
 
         docteurRepository.save(docteur);

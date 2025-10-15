@@ -85,7 +85,7 @@ public class DocteurServlet extends HttpServlet {
         dto.setSpecialite(req.getParameter("specialite"));
 
         String departementIdParam = req.getParameter("departementId");
-        if (departementIdParam != null && !departementIdParam.isEmpty() && !"0".equals(departementIdParam)) {
+        if (departementIdParam != null && !departementIdParam.isEmpty()) {
             dto.setDepartementId(Long.parseLong(departementIdParam));
         }else {
             dto.setDepartementId(null);
@@ -94,9 +94,6 @@ public class DocteurServlet extends HttpServlet {
         if (idparam != null && !idparam.isEmpty()) {
             dto.setId(Long.parseLong(idparam));
         }
-
-        System.out.println("Saving doctor: " + dto.getNom() + " " + dto.getPrenom() +
-                ", Email: " + dto.getEmail() + ", Dept ID: " + dto.getDepartementId());
 
         docteurService.save(dto);
         resp.sendRedirect(req.getContextPath() + "/admin/docteurs");
