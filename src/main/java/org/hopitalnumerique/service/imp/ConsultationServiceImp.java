@@ -3,10 +3,15 @@ package org.hopitalnumerique.service.imp;
 import jakarta.persistence.EntityNotFoundException;
 import org.hopitalnumerique.model.Consultation;
 import org.hopitalnumerique.model.Docteur;
+import org.hopitalnumerique.model.Salle;
 import org.hopitalnumerique.repository.ConsultationRepository;
 import org.hopitalnumerique.repository.DocteurRepository;
+import org.hopitalnumerique.repository.PatientRepository;
+import org.hopitalnumerique.repository.SalleRepository;
 import org.hopitalnumerique.repository.imp.ConsultationRepositoryImp;
 import org.hopitalnumerique.repository.imp.DocteurRepositoryImp;
+import org.hopitalnumerique.repository.imp.PatientRepositoryImpl;
+import org.hopitalnumerique.repository.imp.SalleRepositoryImp;
 import org.hopitalnumerique.service.ConsultationService;
 
 import java.time.DayOfWeek;
@@ -19,10 +24,12 @@ public class ConsultationServiceImp implements ConsultationService {
 
     public final ConsultationRepository consultationRepository = new ConsultationRepositoryImp();
     public final DocteurRepository docteurRepository = new DocteurRepositoryImp();
+    public final PatientRepository patientRepository = new PatientRepositoryImpl();
+    public final SalleRepository salleRepository = new SalleRepositoryImp();
 
     @Override
     public boolean isCreneauOccupe(Long docteurId, LocalDate date, LocalTime heure) {
-        return false;
+        return consultationRepository.isCreneauOccupe(docteurId, date, heure);
     }
 
     @Override
@@ -35,7 +42,13 @@ public class ConsultationServiceImp implements ConsultationService {
             boolean estDimanche = date.getDayOfWeek() == DayOfWeek.SUNDAY;
             List<LocalTime> creneauxDisponibles = new ArrayList<>();
             if (!estDimanche) {
-                creneauxDisponibles = consultationRepository.getCreneauxDisponiblesDocteur(docteurId, date);
+                List<LocalTime> creneauxDisponiblesDocteur = consultationRepository.getCreneauxDisponiblesDocteur(docteurId, date);
+                for (LocalTime creneau : creneauxDisponiblesDocteur){
+                    List<Salle> sallesDisponibles = salleRepository.findSallesDisponibles(date, creneau);
+                    if (!sallesDisponibles.isEmpty()){
+                        creneauxDisponibles.add(creneau);
+                    }
+                }
             }
 
             Map<String, String> prochainsJours = getProchainsJours();
@@ -50,6 +63,11 @@ public class ConsultationServiceImp implements ConsultationService {
             throw new RuntimeException("erreur lorsque de chargement de calendrier : "+e.getMessage(), e);
         }
         return result;
+    }
+
+    @Override
+    public Consultation creerConsultation(Long docteurId, Long patientId, LocalDate date, LocalTime heure, String motif) throws Exception {
+        return null;
     }
 
     private Map<String, String> getProchainsJours() {

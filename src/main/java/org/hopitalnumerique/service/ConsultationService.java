@@ -15,6 +15,7 @@ public interface ConsultationService {
 
     boolean isCreneauOccupe(Long docteurId, LocalDate date, LocalTime heure);
     Map<String, Object> getCreneauxDisponiblesDocteur(Long docteurId, LocalDate date);
+    Consultation creerConsultation(Long docteurId, Long patientId, LocalDate date, LocalTime heure, String motif) throws Exception;
     Optional<Consultation> findById(Long id);
     List<LocalTime> findAll();
     Consultation save(Consultation consultation);
