@@ -110,10 +110,11 @@ public class ConsultationRepositoryImp implements ConsultationRepository {
         try {
             return em.createQuery(
                             "SELECT c FROM Consultation c " +
-                                    "LEFT JOIN FETCH c.patient d " +
+                                    "LEFT JOIN FETCH c.docteur d " +
+                                    "LEFT JOIN FETCH c.patient p " +
                                     "LEFT JOIN FETCH c.salle " +
                                     "WHERE c.docteur.id = :docteurId " +
-                                    "AND c.statut != 'ANNULEE'" +
+                                    "AND c.statut != 'ANNULEE' " +
                                     "ORDER BY c.date DESC, c.heure DESC",
                             Consultation.class)
                     .setParameter("docteurId", docteurId)

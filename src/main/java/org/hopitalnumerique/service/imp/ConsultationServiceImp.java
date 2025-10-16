@@ -187,7 +187,7 @@ public class ConsultationServiceImp implements ConsultationService {
             throw new Exception("Vous n'êtes pas autorisé à annuler cette consultation");
         }
 
-        if (consultation.getStatut() != Statut.RESERVEE) {
+        if (consultation.getStatut() != Statut.VALIDEE) {
             throw new Exception("Seules les consultations réservées peuvent être annulées");
         }
 
