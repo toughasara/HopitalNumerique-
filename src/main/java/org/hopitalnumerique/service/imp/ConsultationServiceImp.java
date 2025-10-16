@@ -117,6 +117,11 @@ public class ConsultationServiceImp implements ConsultationService {
     }
 
     @Override
+    public List<Consultation> findAllByPatient(Long patientId) {
+        return consultationRepository.findAllByPatient(patientId);
+    }
+
+    @Override
     public void save(Consultation consultation) {
         consultationRepository.save(consultation);
     }

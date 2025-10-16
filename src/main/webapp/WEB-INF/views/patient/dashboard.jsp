@@ -37,9 +37,9 @@
                    class="list-group-item list-group-item-action">
                     Docteurs disponibles
                 </a>
-                <a href="${pageContext.request.contextPath}/patient/rendezvous"
+                <a href="${pageContext.request.contextPath}/patient/consultations"
                    class="list-group-item list-group-item-action">
-                    Mes rendez-vous
+                    Mes Consultations
                 </a>
                 <a href="${pageContext.request.contextPath}/patient/historique"
                    class="list-group-item list-group-item-action">
@@ -84,7 +84,7 @@
 
                     <div class="mt-4">
                         <h5>Actions rapides</h5>
-                        <a href="${pageContext.request.contextPath}/patient/rendezvous?action=new"
+                        <a href="${pageContext.request.contextPath}/patient/consultations?action=new"
                            class="btn btn-primary me-2">Prendre rendez-vous</a>
                         <a href="${pageContext.request.contextPath}/patient/docteurs"
                            class="btn btn-outline-primary">Voir les docteurs</a>

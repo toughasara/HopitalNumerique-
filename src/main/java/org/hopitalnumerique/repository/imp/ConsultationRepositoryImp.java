@@ -4,6 +4,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 import org.hopitalnumerique.config.DatabaseConfig;
 import org.hopitalnumerique.model.Consultation;
+import org.hopitalnumerique.model.Patient;
 import org.hopitalnumerique.repository.ConsultationRepository;
 
 import java.time.LocalDate;
@@ -78,6 +79,24 @@ public class ConsultationRepositoryImp implements ConsultationRepository {
         EntityManager em = getEntityManager();
         try {
             return em.createQuery("SELECT c FROM Consultation c ORDER BY c.date DESC, c.heure DESC", Consultation.class)
+                    .getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
+    @Override
+    public List<Consultation> findAllByPatient(Long patientId) {
+        EntityManager em = getEntityManager();
+        try {
+            return em.createQuery(
+                            "SELECT c FROM Consultation c " +
+                                    "LEFT JOIN FETCH c.docteur d " +
+                                    "LEFT JOIN FETCH c.salle " +
+                                    "WHERE c.patient.id = :patientId " +
+                                    "ORDER BY c.date DESC, c.heure DESC",
+                            Consultation.class)
+                    .setParameter("patientId", patientId)
                     .getResultList();
         } finally {
             em.close();

@@ -18,6 +18,7 @@ public interface ConsultationService {
     void creerConsultation(Long docteurId, Long patientId, LocalDate date, LocalTime heure, String motif) throws Exception;
     Optional<Consultation> findById(Long id);
     List<Consultation> findAll();
+    List<Consultation> findAllByPatient(Long patientId);
     void save(Consultation consultation);
     void delete(Long id);
 
