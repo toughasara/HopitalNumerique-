@@ -122,7 +122,6 @@ public class ConsultationServiceImp implements ConsultationService {
         return consultationRepository.findAllByPatient(patientId);
     }
 
-    // Dans ConsultationServiceImp.java
     @Override
     public void annulerConsultation(Long consultationId, Long patientId) throws Exception {
         Consultation consultation = consultationRepository.findById(consultationId)
@@ -138,8 +137,63 @@ public class ConsultationServiceImp implements ConsultationService {
 
         consultation.setStatut(Statut.ANNULEE);
         consultationRepository.save(consultation);
+    }
 
-        System.out.println("Consultation annulée avec ID: " + consultationId);
+    @Override
+    public List<Consultation> findConsultationsByDocteur(Long docteurId) {
+        return consultationRepository.findByDocteurId(docteurId);
+    }
+
+    @Override
+    public void accepterConsultation(Long consultationId, Long docteurId) throws Exception {
+        Consultation consultation = consultationRepository.findById(consultationId)
+                .orElseThrow(() -> new Exception("Consultation non trouvée"));
+
+        if (!consultation.getDocteur().getId().equals(docteurId)) {
+            throw new Exception("Vous n'êtes pas autorisé à annuler cette consultation");
+        }
+
+        if (consultation.getStatut() != Statut.RESERVEE) {
+            throw new Exception("Seules les consultations réservées peuvent être annulées");
+        }
+
+        consultation.setStatut(Statut.VALIDEE);
+        consultationRepository.save(consultation);
+    }
+
+    @Override
+    public void refuserConsultation(Long consultationId, Long docteurId) throws Exception {
+        Consultation consultation = consultationRepository.findById(consultationId)
+                .orElseThrow(() -> new Exception("Consultation non trouvée"));
+
+        if (!consultation.getDocteur().getId().equals(docteurId)) {
+            throw new Exception("Vous n'êtes pas autorisé à annuler cette consultation");
+        }
+
+        if (consultation.getStatut() != Statut.RESERVEE) {
+            throw new Exception("Seules les consultations réservées peuvent être annulées");
+        }
+
+        consultation.setStatut(Statut.ANNULEE);
+        consultationRepository.save(consultation);
+    }
+
+    @Override
+    public void terminerConsultation(Long consultationId, Long docteurId, String compteRendu) throws Exception {
+        Consultation consultation = consultationRepository.findById(consultationId)
+                .orElseThrow(() -> new Exception("Consultation non trouvée"));
+
+        if (!consultation.getDocteur().getId().equals(docteurId)) {
+            throw new Exception("Vous n'êtes pas autorisé à annuler cette consultation");
+        }
+
+        if (consultation.getStatut() != Statut.RESERVEE) {
+            throw new Exception("Seules les consultations réservées peuvent être annulées");
+        }
+
+        consultation.setStatut(Statut.TERMINEE);
+        consultation.setCompte_rendu(compteRendu);
+        consultationRepository.save(consultation);
     }
 
     @Override

@@ -105,6 +105,25 @@ public class ConsultationRepositoryImp implements ConsultationRepository {
     }
 
     @Override
+    public List<Consultation> findByDocteurId(Long docteurId) {
+        EntityManager em = getEntityManager();
+        try {
+            return em.createQuery(
+                            "SELECT c FROM Consultation c " +
+                                    "LEFT JOIN FETCH c.patient d " +
+                                    "LEFT JOIN FETCH c.salle " +
+                                    "WHERE c.docteur.id = :docteurId " +
+                                    "AND c.statut != 'ANNULEE'" +
+                                    "ORDER BY c.date DESC, c.heure DESC",
+                            Consultation.class)
+                    .setParameter("docteurId", docteurId)
+                    .getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
+    @Override
     public void save(Consultation consultation) {
         EntityManager em = getEntityManager();
         EntityTransaction tx = em.getTransaction();

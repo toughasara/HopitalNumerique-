@@ -20,6 +20,10 @@ public interface ConsultationService {
     List<Consultation> findAll();
     List<Consultation> findAllByPatient(Long patientId);
     void annulerConsultation(Long consultationId, Long patientId) throws Exception;
+    List<Consultation> findConsultationsByDocteur(Long docteurId);
+    void accepterConsultation(Long consultationId, Long docteurId) throws Exception;
+    void refuserConsultation(Long consultationId, Long docteurId) throws Exception;
+    void terminerConsultation(Long consultationId, Long docteurId, String compteRendu) throws Exception;
     void save(Consultation consultation);
     void delete(Long id);
 

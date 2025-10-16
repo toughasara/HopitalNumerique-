@@ -13,6 +13,7 @@ public interface ConsultationRepository{
     Optional<Consultation> findById(Long id);
     List<Consultation> findAll();
     List<Consultation> findAllByPatient(Long patientId);
+    List<Consultation> findByDocteurId(Long docteurId);
     void save(Consultation consultation);
     void delete(Long id);
     boolean isCreneauOccupe(Long docteurId, LocalDate date, LocalTime heure);

@@ -31,21 +31,9 @@
                    class="list-group-item list-group-item-action active">
                     Tableau de bord
                 </a>
-                <a href="${pageContext.request.contextPath}/docteur/profile"
-                   class="list-group-item list-group-item-action">
-                    Mon profil
-                </a>
                 <a href="${pageContext.request.contextPath}/docteur/planning"
                    class="list-group-item list-group-item-action">
                     Mon planning
-                </a>
-                <a href="${pageContext.request.contextPath}/docteur/consultations"
-                   class="list-group-item list-group-item-action">
-                    Mes consultations
-                </a>
-                <a href="${pageContext.request.contextPath}/docteur/reservations"
-                   class="list-group-item list-group-item-action">
-                    Réservations à valider
                 </a>
                 <a href="${pageContext.request.contextPath}/docteur/historique"
                    class="list-group-item list-group-item-action">
