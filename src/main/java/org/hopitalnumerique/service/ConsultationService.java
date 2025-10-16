@@ -19,6 +19,7 @@ public interface ConsultationService {
     Optional<Consultation> findById(Long id);
     List<Consultation> findAll();
     List<Consultation> findAllByPatient(Long patientId);
+    void annulerConsultation(Long consultationId, Long patientId) throws Exception;
     void save(Consultation consultation);
     void delete(Long id);
 

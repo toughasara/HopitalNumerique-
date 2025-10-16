@@ -5,6 +5,7 @@ import org.hopitalnumerique.model.Consultation;
 import org.hopitalnumerique.model.Docteur;
 import org.hopitalnumerique.model.Patient;
 import org.hopitalnumerique.model.Salle;
+import org.hopitalnumerique.model.enums.Statut;
 import org.hopitalnumerique.repository.ConsultationRepository;
 import org.hopitalnumerique.repository.DocteurRepository;
 import org.hopitalnumerique.repository.PatientRepository;
@@ -119,6 +120,26 @@ public class ConsultationServiceImp implements ConsultationService {
     @Override
     public List<Consultation> findAllByPatient(Long patientId) {
         return consultationRepository.findAllByPatient(patientId);
+    }
+
+    // Dans ConsultationServiceImp.java
+    @Override
+    public void annulerConsultation(Long consultationId, Long patientId) throws Exception {
+        Consultation consultation = consultationRepository.findById(consultationId)
+                .orElseThrow(() -> new Exception("Consultation non trouvée"));
+
+        if (!consultation.getPatient().getId().equals(patientId)) {
+            throw new Exception("Vous n'êtes pas autorisé à annuler cette consultation");
+        }
+
+        if (consultation.getStatut() != Statut.RESERVEE) {
+            throw new Exception("Seules les consultations réservées peuvent être annulées");
+        }
+
+        consultation.setStatut(Statut.ANNULEE);
+        consultationRepository.save(consultation);
+
+        System.out.println("Consultation annulée avec ID: " + consultationId);
     }
 
     @Override

@@ -94,6 +94,7 @@ public class ConsultationRepositoryImp implements ConsultationRepository {
                                     "LEFT JOIN FETCH c.docteur d " +
                                     "LEFT JOIN FETCH c.salle " +
                                     "WHERE c.patient.id = :patientId " +
+                                    "AND c.statut != 'ANNULEE'" +
                                     "ORDER BY c.date DESC, c.heure DESC",
                             Consultation.class)
                     .setParameter("patientId", patientId)

@@ -53,5 +53,28 @@ public class ConsultationServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        try {
+            Patient patient = (Patient) req.getSession().getAttribute("user");
+            if (patient == null) {
+                resp.sendRedirect(req.getContextPath() + "/login");
+                return;
+            }
+
+            String consultationIdParam = req.getParameter("consultationId");
+            if (consultationIdParam == null || consultationIdParam.trim().isEmpty()) {
+                resp.sendRedirect(req.getContextPath() + "/patient/consultations?error=Consultation non spécifiée");
+                return;
+            }
+
+            Long consultationId = Long.parseLong(consultationIdParam);
+
+            consultationService.annulerConsultation(consultationId, patient.getId());
+
+            resp.sendRedirect(req.getContextPath() + "/patient/consultations?success=Consultation annulée avec succès");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            resp.sendRedirect(req.getContextPath() + "/patient/consultations?error=" + e.getMessage());
+        }
     }
 }
