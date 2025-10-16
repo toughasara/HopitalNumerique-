@@ -5,6 +5,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.hopitalnumerique.model.Patient;
 import org.hopitalnumerique.service.ConsultationService;
 import org.hopitalnumerique.service.DocteurService;
 import org.hopitalnumerique.service.imp.ConsultationServiceImp;
@@ -12,6 +13,7 @@ import org.hopitalnumerique.service.imp.DocteurServiceImp;
 
 import java.io.IOException;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.Map;
 
 @WebServlet("/patient/rendezvous/nouveau")
@@ -52,6 +54,39 @@ public class NouveauRendezVousServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        super.doPost(req, resp);
+        try {
+            String docteurIdParam = req.getParameter("docteurId");
+            String dateParam = req.getParameter("dateSelected");
+            String creneauParam = req.getParameter("creneauSelected");
+            String motif = req.getParameter("motif");
+
+            if (docteurIdParam == null || dateParam == null || creneauParam == null || motif == null || motif.trim().isEmpty()) {
+                req.setAttribute("error", "Tous les champs sont obligatoires");
+                resp.sendRedirect(req.getContextPath() + "/patient/rendezvous/nouveau?docteurId=" + docteurIdParam);
+                return;
+            }
+
+            Patient patient = (Patient) req.getSession().getAttribute("user");
+            if (patient == null) {
+                resp.sendRedirect(req.getContextPath() + "/login");
+                return;
+            }
+
+            Long docteurId = Long.parseLong(docteurIdParam);
+            LocalDate date = LocalDate.parse(dateParam);
+            LocalTime creneau = LocalTime.parse(creneauParam);
+
+
+            consultationService.creerConsultation(docteurId, patient.getId(), date, creneau, motif.trim());
+
+            resp.sendRedirect(req.getContextPath() + "/patient/consultations?success=true");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            req.setAttribute("error", "Erreur lors de la réservation : " + e.getMessage());
+
+            String docteurId = req.getParameter("docteurId");
+            req.getRequestDispatcher("/WEB-INF/views/patient/nouveau-rendezvous.jsp?docteurId=" + docteurId).forward(req, resp);
+        }
     }
 }

@@ -51,6 +51,7 @@ public class Consultation {
         this.patient = patient;
         this.docteur = docteur;
         this.salle = salle;
+        this.statut = Statut.RESERVEE;
     }
 
     public Long getId() {

@@ -46,6 +46,8 @@
             margin: 5px;
             transition: all 0.3s ease;
             background-color: #f8fff9;
+            width: 100%;
+            border: none;
         }
         .creneau-horaire:hover {
             background-color: #e8f5e8;
@@ -63,6 +65,14 @@
         }
         .btn:disabled {
             cursor: not-allowed;
+        }
+        .creneau-radio {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .creneau-container {
+            position: relative;
         }
     </style>
 </head>
@@ -161,9 +171,9 @@
                     </div>
                     <div class="card-body">
                         <!-- Formulaire pour la réservation -->
-                        <form id="formRendezVous" action="${pageContext.request.contextPath}/patient/rendezvous/creer" method="post">
+                        <form id="formRendezVous" action="${pageContext.request.contextPath}/patient/rendezvous/nouveau" method="post">
                             <input type="hidden" name="docteurId" value="${docteurId}">
-                            <input type="hidden" name="dateSelected" value="${calendrierData.dateSelected}">
+                            <input type="hidden" name="dateSelected" value="${calendrierData.dateSelected}">                            <input type="hidden" name="dateSelected" value="${calendrierData.dateSelected}">
 
                             <!-- Input pour le motif -->
                             <div class="mb-4">
@@ -172,14 +182,14 @@
                                 </label>
                                 <textarea class="form-control" id="motif" name="motif" rows="3"
                                           placeholder="Décrivez brièvement le motif de votre consultation..."
-                                          required></textarea>
+                                          required>${param.motif}</textarea>
                             </div>
 
                             <h6 class="mb-3">Sélectionnez un créneau horaire :</h6>
 
                             <c:choose>
                                 <c:when test="${fn:contains(calendrierData.prochainsJours[calendrierData.dateSelected], '❌')}">
-                                <div class="text-center py-5">
+                                    <div class="text-center py-5">
                                         <i class="bi bi-calendar-x text-danger" style="font-size: 3rem;"></i>
                                         <h5 class="text-danger mt-3">Fermé le dimanche</h5>
                                         <p class="text-muted">Aucun rendez-vous n'est possible le dimanche.</p>
@@ -189,12 +199,14 @@
                                 <c:when test="${not empty calendrierData.creneauxDisponibles}">
                                     <div class="row">
                                         <c:forEach var="creneau" items="${calendrierData.creneauxDisponibles}">
-                                            <div class="col-xl-3 col-lg-4 col-md-6 mb-3">
-                                                <!-- Créneau disponible -->
+                                            <div class="col-xl-3 col-lg-4 col-md-6 mb-3 creneau-container">
+                                                <!-- Créneau disponible - VERSION CORRIGÉE -->
                                                 <div class="creneau-horaire"
                                                      onclick="selectionnerCreneau('${creneau}', this)">
                                                     <input type="radio" name="creneauSelected" value="${creneau}"
-                                                           id="creneau_${creneau}" style="display: none;">
+                                                           id="creneau_${fn:replace(creneau, ':', '')}"
+                                                           class="creneau-radio"
+                                                        ${param.creneauSelected == creneau ? 'checked' : ''}>
                                                     <i class="bi bi-clock me-2 text-success"></i>
                                                     <strong>${creneau}</strong>
                                                     <small class="d-block text-success">Disponible</small>
@@ -231,22 +243,34 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
+    // Debug: Afficher les créneaux disponibles
+    console.log('Créneaux disponibles:', [
+        <c:forEach var="creneau" items="${calendrierData.creneauxDisponibles}" varStatus="status">
+        '${creneau}'<c:if test="${!status.last}">,</c:if>
+        </c:forEach>
+    ]);
+
     // Fonction pour changer de date
     function changerDate(date) {
         console.log('Changement de date:', date);
         window.location.href = '${pageContext.request.contextPath}/patient/rendezvous/nouveau?docteurId=${docteurId}&date=' + date;
     }
 
-    // Fonction pour sélectionner un créneau
+    // Fonction pour sélectionner un créneau - VERSION CORRIGÉE
     function selectionnerCreneau(heure, element) {
         console.log('Sélection créneau:', heure);
 
-        // Désélectionner tous les créneaux
+        // Désélectionner tous les créneaux visuellement
         document.querySelectorAll('.creneau-horaire').forEach(function(creneau) {
             creneau.classList.remove('selected');
         });
 
-        // Sélectionner le créneau cliqué
+        // Décocher tous les radios
+        document.querySelectorAll('.creneau-radio').forEach(function(radio) {
+            radio.checked = false;
+        });
+
+        // Sélectionner le créneau cliqué visuellement
         element.classList.add('selected');
 
         // Cocher le radio button correspondant
@@ -254,21 +278,45 @@
         const radio = document.getElementById(radioId);
         if (radio) {
             radio.checked = true;
-            console.log('Radio cochée:', radioId);
+            console.log('Radio cochée:', radioId, 'Valeur:', radio.value);
+        } else {
+            console.error('Radio non trouvée:', radioId);
         }
 
         // Activer le bouton de réservation
-        document.getElementById('btnReserver').disabled = false;
+        updateBoutonReservation();
     }
 
-    // Validation du formulaire
+    // Fonction pour mettre à jour l'état du bouton de réservation
+    function updateBoutonReservation() {
+        const motif = document.getElementById('motif').value.trim();
+        const creneauSelected = document.querySelector('.creneau-radio:checked');
+        const btnReserver = document.getElementById('btnReserver');
+
+        const estValide = motif && creneauSelected;
+        btnReserver.disabled = !estValide;
+
+        console.log('État bouton réservation:', {
+            motif: motif,
+            creneauSelected: creneauSelected ? creneauSelected.value : 'aucun',
+            disabled: btnReserver.disabled
+        });
+    }
+
+    // Validation du formulaire avant soumission
     document.getElementById('formRendezVous').addEventListener('submit', function(e) {
         const motif = document.getElementById('motif').value.trim();
-        const creneauSelected = document.querySelector('input[name="creneauSelected"]:checked');
+        const creneauSelected = document.querySelector('.creneau-radio:checked');
+
+        console.log('Validation avant soumission:', {
+            motif: motif,
+            creneauSelected: creneauSelected ? creneauSelected.value : 'aucun'
+        });
 
         if (!motif) {
             e.preventDefault();
             alert('Veuillez saisir le motif de la consultation.');
+            document.getElementById('motif').focus();
             return;
         }
 
@@ -278,19 +326,52 @@
             return;
         }
 
-        console.log('Formulaire soumis:', {
-            motif: motif,
-            creneau: creneauSelected.value
+        // Confirmation utilisateur
+        const dateSelectionnee = document.querySelector('.text-primary').textContent;
+        const messageConfirmation = `Confirmez-vous la réservation pour le ${dateSelectionnee} à ${creneauSelected.value} ?`;
+
+        if (!confirm(messageConfirmation)) {
+            e.preventDefault();
+        } else {
+            console.log('Formulaire soumis avec succès');
+        }
+    });
+
+    // Écouteurs d'événements pour mettre à jour le bouton
+    document.getElementById('motif').addEventListener('input', updateBoutonReservation);
+    document.getElementById('motif').addEventListener('change', updateBoutonReservation);
+
+    // Au chargement de la page, initialiser l'état
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Page chargée - Initialisation...');
+
+        // Vérifier si un créneau est déjà sélectionné (après erreur de validation)
+        const creneauSelectionne = document.querySelector('.creneau-radio:checked');
+        if (creneauSelectionne) {
+            const elementCreneau = creneauSelectionne.closest('.creneau-horaire');
+            if (elementCreneau) {
+                elementCreneau.classList.add('selected');
+                console.log('Créneau présélectionné:', creneauSelectionne.value);
+            }
+        }
+
+        // Mettre à jour l'état initial du bouton
+        updateBoutonReservation();
+
+        // Debug: Afficher tous les radios
+        const allRadios = document.querySelectorAll('.creneau-radio');
+        console.log('Radios trouvés:', allRadios.length);
+        allRadios.forEach(radio => {
+            console.log('Radio:', radio.id, 'Valeur:', radio.value, 'Checked:', radio.checked);
         });
     });
 
-    // Activer/désactiver le bouton en fonction du motif
-    document.getElementById('motif').addEventListener('input', function() {
-        const motif = this.value.trim();
-        const creneauSelected = document.querySelector('input[name="creneauSelected"]:checked');
-        const btnReserver = document.getElementById('btnReserver');
-
-        btnReserver.disabled = !motif || !creneauSelected;
+    // Gestion des erreurs de sélection
+    document.querySelectorAll('.creneau-radio').forEach(radio => {
+        radio.addEventListener('change', function() {
+            console.log('Radio changé:', this.id, this.value, this.checked);
+            updateBoutonReservation();
+        });
     });
 </script>
 </body>

@@ -3,6 +3,7 @@ package org.hopitalnumerique.service.imp;
 import jakarta.persistence.EntityNotFoundException;
 import org.hopitalnumerique.model.Consultation;
 import org.hopitalnumerique.model.Docteur;
+import org.hopitalnumerique.model.Patient;
 import org.hopitalnumerique.model.Salle;
 import org.hopitalnumerique.repository.ConsultationRepository;
 import org.hopitalnumerique.repository.DocteurRepository;
@@ -17,7 +18,6 @@ import org.hopitalnumerique.service.ConsultationService;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.time.format.TextStyle;
 import java.util.*;
 
 public class ConsultationServiceImp implements ConsultationService {
@@ -66,8 +66,28 @@ public class ConsultationServiceImp implements ConsultationService {
     }
 
     @Override
-    public Consultation creerConsultation(Long docteurId, Long patientId, LocalDate date, LocalTime heure, String motif) throws Exception {
-        return null;
+    public void creerConsultation(Long docteurId, Long patientId, LocalDate date, LocalTime heure, String motif) throws Exception {
+        Docteur docteur = docteurRepository.findById(docteurId)
+                .orElseThrow(() -> new Exception("docteur non trouve"));
+
+        if (consultationRepository.isCreneauOccupe(docteurId, date, heure)) {
+            throw new Exception("Le docteur n'est plus disponible à ce créneau");
+        }
+
+        Patient patient = patientRepository.findById(patientId)
+                .orElseThrow(() -> new Exception("patient non trouve"));
+
+        Salle salle = salleRepository.findSallesDisponibles(date, heure).get(0);
+
+        Consultation consultation = new Consultation();
+        consultation.setDate(date);
+        consultation.setHeure(heure);
+        consultation.setMotif(motif);
+        consultation.setPatient(patient);
+        consultation.setDocteur(docteur);
+        consultation.setSalle(salle);
+
+        consultationRepository.save(consultation);
     }
 
     private Map<String, String> getProchainsJours() {
@@ -88,21 +108,23 @@ public class ConsultationServiceImp implements ConsultationService {
 
     @Override
     public Optional<Consultation> findById(Long id) {
-        return Optional.empty();
+        return consultationRepository.findById(id);
     }
 
     @Override
-    public List<LocalTime> findAll() {
-        return List.of();
+    public List<Consultation> findAll() {
+        return consultationRepository.findAll();
     }
 
     @Override
-    public Consultation save(Consultation consultation) {
-        return null;
+    public void save(Consultation consultation) {
+        consultationRepository.save(consultation);
     }
 
     @Override
-    public void delete(Object o) {
-
+    public void delete(Long id) {
+        consultationRepository.delete(id);
     }
+
+
 }
