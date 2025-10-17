@@ -22,6 +22,9 @@ public class Salle {
     @Column(name = "capacite")
     private int capacite;
 
+    @Column(name = "active", nullable = false)
+    private Boolean active = true;
+
     @OneToMany(mappedBy = "salle", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Consultation> consultations = new ArrayList<>();
 
@@ -57,6 +60,14 @@ public class Salle {
         this.capacite = capacite;
     }
 
+    public Boolean getActive() {
+        return active;
+    }
+
+    public void setActive(Boolean active) {
+        this.active = active;
+    }
+
     public List<Consultation> getConsultations() {
         return consultations;
     }
@@ -65,23 +76,5 @@ public class Salle {
         this.consultations = consultations;
     }
 
-    public boolean estDisponible(LocalDate date, LocalTime heure) {
-        return consultations.stream()
-                .noneMatch(consultation ->
-                        consultation.getDate().equals(date) &&
-                                consultation.getHeure().equals(heure) &&
-                                consultation.getStatut() != Statut.ANNULEE
-                );
-    }
-
-    public List<LocalDateTime> getCreneauxOccupes() {
-        return consultations.stream()
-                .filter(consultation -> consultation.getStatut() != Statut.ANNULEE)
-                .map(consultation -> LocalDateTime.of(
-                        consultation.getDate(),
-                        consultation.getHeure()
-                ))
-                .collect(Collectors.toList());
-    }
 
 }

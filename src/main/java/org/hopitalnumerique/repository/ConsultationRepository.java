@@ -18,5 +18,6 @@ public interface ConsultationRepository{
     void delete(Long id);
     boolean isCreneauOccupe(Long docteurId, LocalDate date, LocalTime heure);
     List<LocalTime> getCreneauxDisponiblesDocteur(Long docteurId, LocalDate date);
+    List<Consultation> findConsultationsFuturesBySalle(Long salleId);
 
 }

@@ -165,6 +165,23 @@ public class ConsultationRepositoryImp implements ConsultationRepository {
         }
     }
 
+    @Override
+    public List<Consultation> findConsultationsFuturesBySalle(Long salleId) {
+        EntityManager em = getEntityManager();
+        try {
+            return em.createQuery(
+                            "SELECT c FROM Consultation c " +
+                                    "WHERE c.salle.id = :salleId " +
+                                    "AND (c.date > CURRENT_DATE OR (c.date = CURRENT_DATE AND c.heure >= CURRENT_TIME)) " +
+                                    "AND c.statut IN ('RESERVEE', 'VALIDEE')",
+                            Consultation.class)
+                    .setParameter("salleId", salleId)
+                    .getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
     private List<LocalTime> genererCreneauxJournee() {
         return List.of(
                 LocalTime.of(8, 0), LocalTime.of(8, 30),
