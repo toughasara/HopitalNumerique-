@@ -21,7 +21,6 @@ public class SalleServiceImp implements SalleService {
     @Override
     public List<Salle> findAllSallesActives() {
         List<Salle> allSalles = salleRepository.findAll();
-        // Filtrer pour ne retourner que les salles actives
         return allSalles.stream()
                 .filter(Salle::getActive)
                 .toList();

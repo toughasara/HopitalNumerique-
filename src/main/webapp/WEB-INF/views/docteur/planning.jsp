@@ -1,249 +1,385 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
-
-<html>
+<!DOCTYPE html>
+<html lang="fr">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Planning - Docteur</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        .stats-card {
-            transition: transform 0.2s;
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
         }
-        .stats-card:hover {
-            transform: translateY(-5px);
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
         }
+
+        .animate-fadeIn {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .animate-slideIn {
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .gradient-green {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
         .consultation-card {
+            transition: all 0.3s ease;
             border-left: 4px solid transparent;
+        }
+
+        .consultation-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .consultation-card.reservee {
+            border-left-color: #f59e0b;
+            background: linear-gradient(to right, #fef3c7 0%, white 10%);
+        }
+
+        .consultation-card.validee {
+            border-left-color: #3b82f6;
+            background: linear-gradient(to right, #dbeafe 0%, white 10%);
+        }
+
+        .consultation-card.terminee {
+            border-left-color: #10b981;
+            background: linear-gradient(to right, #d1fae5 0%, white 10%);
+        }
+
+        .filter-btn {
             transition: all 0.3s ease;
         }
-        .consultation-card.reservee {
-            border-left-color: #ffc107;
-        }
-        .consultation-card.validee {
-            border-left-color: #0d6efd;
-        }
-        .consultation-card.terminee {
-            border-left-color: #198754;
+
+        .filter-btn.active {
+            transform: scale(1.05);
         }
     </style>
 </head>
-<body>
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-    <div class="container">
-        <a class="navbar-brand" href="${pageContext.request.contextPath}/docteur/dashboard">
-            Hôpital Numérique - Docteur
-        </a>
-        <div class="navbar-nav ms-auto">
-            <span class="navbar-text me-3">
-                Dr. ${sessionScope.user.prenom} ${sessionScope.user.nom}
-            </span>
-            <a class="nav-link" href="${pageContext.request.contextPath}/logout">Déconnexion</a>
+<body class="bg-gray-50">
+<!-- Navigation -->
+<nav class="gradient-green shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <a href="${pageContext.request.contextPath}/docteur/dashboard" class="flex items-center space-x-3 text-white font-bold text-xl hover:text-green-50 transition">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
+                </svg>
+                <span>Hôpital Numérique</span>
+            </a>
+            <div class="flex items-center space-x-4">
+                <div class="text-white">
+                    <span class="font-semibold">Dr. ${sessionScope.user.prenom} ${sessionScope.user.nom}</span>
+                </div>
+                <a href="${pageContext.request.contextPath}/logout" class="bg-white bg-opacity-20 hover:bg-opacity-30 text-white px-4 py-2 rounded-lg transition">
+                    Déconnexion
+                </a>
+            </div>
         </div>
     </div>
 </nav>
 
-<div class="container mt-4">
-    <div class="row">
-        <!-- Menu latéral -->
-        <div class="col-md-3">
-            <div class="list-group">
-                <a href="${pageContext.request.contextPath}/docteur/dashboard"
-                   class="list-group-item list-group-item-action">
-                    <i class="bi bi-speedometer2"></i> Tableau de bord
-                </a>
-                <a href="${pageContext.request.contextPath}/docteur/planning"
-                   class="list-group-item list-group-item-action active">
-                    <i class="bi bi-calendar-week"></i> Mon planning
-                </a>
-                <a href="${pageContext.request.contextPath}/docteur/patients"
-                   class="list-group-item list-group-item-action">
-                    <i class="bi bi-people"></i> Mes patients
-                </a>
-                <a href="${pageContext.request.contextPath}/docteur/historique"
-                   class="list-group-item list-group-item-action">
-                    <i class="bi bi-clock-history"></i> Historique
-                </a>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <!-- Menu Latéral -->
+        <div class="lg:col-span-1">
+            <div class="bg-white rounded-xl shadow-md p-4 animate-slideIn">
+                <nav class="space-y-2">
+                    <a href="${pageContext.request.contextPath}/docteur/dashboard" class="flex items-center space-x-3 text-gray-700 hover:bg-gray-50 px-4 py-3 rounded-lg transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                        </svg>
+                        <span>Tableau de bord</span>
+                    </a>
+                    <a href="${pageContext.request.contextPath}/docteur/planning" class="flex items-center space-x-3 bg-green-50 text-green-600 px-4 py-3 rounded-lg font-medium transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                        <span>Mon planning</span>
+                    </a>
+                    <a href="${pageContext.request.contextPath}/docteur/patients" class="flex items-center space-x-3 text-gray-700 hover:bg-gray-50 px-4 py-3 rounded-lg transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        </svg>
+                        <span>Mes patients</span>
+                    </a>
+                    <a href="${pageContext.request.contextPath}/docteur/historique" class="flex items-center space-x-3 text-gray-700 hover:bg-gray-50 px-4 py-3 rounded-lg transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>Historique</span>
+                    </a>
+                </nav>
             </div>
 
             <!-- Statistiques rapides -->
-            <div class="card mt-4">
-                <div class="card-header">
-                    <h6 class="mb-0"><i class="bi bi-graph-up"></i> Aperçu</h6>
-                </div>
-                <div class="card-body">
-                    <c:set var="countReservee" value="0" />
-                    <c:set var="countValidee" value="0" />
-                    <c:set var="countTerminee" value="0" />
+            <div class="bg-white rounded-xl shadow-md p-4 mt-4">
+                <h3 class="font-semibold text-gray-800 mb-4 flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                    Aperçu
+                </h3>
 
-                    <c:forEach var="consultation" items="${consultations}">
-                        <c:choose>
-                            <c:when test="${consultation.statut == 'RESERVEE'}">
-                                <c:set var="countReservee" value="${countReservee + 1}" />
-                            </c:when>
-                            <c:when test="${consultation.statut == 'VALIDEE'}">
-                                <c:set var="countValidee" value="${countValidee + 1}" />
-                            </c:when>
-                            <c:when test="${consultation.statut == 'TERMINEE'}">
-                                <c:set var="countTerminee" value="${countTerminee + 1}" />
-                            </c:when>
-                        </c:choose>
-                    </c:forEach>
+                <c:set var="countReservee" value="0" />
+                <c:set var="countValidee" value="0" />
+                <c:set var="countTerminee" value="0" />
 
-                    <div class="mb-2">
-                        <small class="text-warning"><i class="bi bi-clock"></i> En attente</small>
-                        <span class="badge bg-warning float-end">${countReservee}</span>
+                <c:forEach var="consultation" items="${consultations}">
+                    <c:choose>
+                        <c:when test="${consultation.statut == 'RESERVEE'}">
+                            <c:set var="countReservee" value="${countReservee + 1}" />
+                        </c:when>
+                        <c:when test="${consultation.statut == 'VALIDEE'}">
+                            <c:set var="countValidee" value="${countValidee + 1}" />
+                        </c:when>
+                        <c:when test="${consultation.statut == 'TERMINEE'}">
+                            <c:set var="countTerminee" value="${countTerminee + 1}" />
+                        </c:when>
+                    </c:choose>
+                </c:forEach>
+
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between p-3 bg-yellow-50 rounded-lg">
+                        <div class="flex items-center text-yellow-700">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span class="text-sm font-medium">En attente</span>
+                        </div>
+                        <span class="bg-yellow-500 text-white px-3 py-1 rounded-full text-sm font-bold">${countReservee}</span>
                     </div>
-                    <div class="mb-2">
-                        <small class="text-primary"><i class="bi bi-check-circle"></i> Validées</small>
-                        <span class="badge bg-primary float-end">${countValidee}</span>
+                    <div class="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
+                        <div class="flex items-center text-blue-700">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span class="text-sm font-medium">Validées</span>
+                        </div>
+                        <span class="bg-blue-500 text-white px-3 py-1 rounded-full text-sm font-bold">${countValidee}</span>
                     </div>
-                    <div class="mb-2">
-                        <small class="text-success"><i class="bi bi-check2-all"></i> Terminées</small>
-                        <span class="badge bg-success float-end">${countTerminee}</span>
+                    <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                        <div class="flex items-center text-green-700">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="text-sm font-medium">Terminées</span>
+                        </div>
+                        <span class="bg-green-500 text-white px-3 py-1 rounded-full text-sm font-bold">${countTerminee}</span>
                     </div>
-                    <div class="mt-3">
-                        <small class="text-muted">Total: ${consultations.size()} consultations</small>
+                    <div class="pt-3 border-t border-gray-200">
+                        <p class="text-sm text-gray-600 text-center">
+                            <span class="font-semibold text-gray-800">${consultations.size()}</span> consultations au total
+                        </p>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Contenu principal -->
-        <div class="col-md-9">
+        <!-- Contenu Principal -->
+        <div class="lg:col-span-3 space-y-6">
             <!-- En-tête -->
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2 class="text-primary">
-                    <i class="bi bi-calendar-week"></i> Mon Planning
-                </h2>
+            <div class="flex justify-between items-center">
                 <div>
-                    <span class="badge bg-primary">${consultations.size()} consultations</span>
+                    <h1 class="text-3xl font-bold text-gray-800 mb-1 flex items-center">
+                        <svg class="w-8 h-8 mr-3 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                        Mon Planning
+                    </h1>
+                    <p class="text-gray-600">Gérez vos consultations et rendez-vous</p>
                 </div>
+                <span class="bg-green-100 text-green-700 px-4 py-2 rounded-full font-semibold">
+                        ${consultations.size()} consultations
+                    </span>
             </div>
 
             <!-- Messages -->
             <c:if test="${not empty param.success}">
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    <i class="bi bi-check-circle"></i> ${param.success}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <div class="bg-green-50 border-l-4 border-green-500 p-4 rounded-r-lg animate-fadeIn">
+                    <div class="flex items-center">
+                        <svg class="w-5 h-5 text-green-500 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                        </svg>
+                        <p class="text-green-700 font-medium">${param.success}</p>
+                    </div>
                 </div>
             </c:if>
 
             <c:if test="${not empty param.error}">
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    <i class="bi bi-exclamation-triangle"></i> ${param.error}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded-r-lg animate-fadeIn">
+                    <div class="flex items-center">
+                        <svg class="w-5 h-5 text-red-500 mr-3" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                        </svg>
+                        <p class="text-red-700 font-medium">${param.error}</p>
+                    </div>
                 </div>
             </c:if>
 
-            <!-- Filtres par statut -->
-            <div class="card mb-4">
-                <div class="card-body">
-                    <div class="btn-group w-100" role="group">
-                        <button type="button" class="btn btn-outline-warning active" onclick="filtrerParStatut('all')">
-                            <i class="bi bi-list-ul"></i> Toutes
-                        </button>
-                        <button type="button" class="btn btn-outline-warning" onclick="filtrerParStatut('RESERVEE')">
-                            <i class="bi bi-clock"></i> En attente
-                        </button>
-                        <button type="button" class="btn btn-outline-primary" onclick="filtrerParStatut('VALIDEE')">
-                            <i class="bi bi-check-circle"></i> Validées
-                        </button>
-                        <button type="button" class="btn btn-outline-success" onclick="filtrerParStatut('TERMINEE')">
-                            <i class="bi bi-check2-all"></i> Terminées
-                        </button>
-                    </div>
+            <!-- Filtres -->
+            <div class="bg-white rounded-xl shadow-md p-4">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <button onclick="filtrerParStatut('all')" class="filter-btn active flex items-center justify-center space-x-2 bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-3 rounded-lg font-medium transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                        <span>Toutes</span>
+                    </button>
+                    <button onclick="filtrerParStatut('RESERVEE')" class="filter-btn flex items-center justify-center space-x-2 bg-yellow-50 hover:bg-yellow-100 text-yellow-700 px-4 py-3 rounded-lg font-medium transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>En attente</span>
+                    </button>
+                    <button onclick="filtrerParStatut('VALIDEE')" class="filter-btn flex items-center justify-center space-x-2 bg-blue-50 hover:bg-blue-100 text-blue-700 px-4 py-3 rounded-lg font-medium transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>Validées</span>
+                    </button>
+                    <button onclick="filtrerParStatut('TERMINEE')" class="filter-btn flex items-center justify-center space-x-2 bg-green-50 hover:bg-green-100 text-green-700 px-4 py-3 rounded-lg font-medium transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        <span>Terminées</span>
+                    </button>
                 </div>
             </div>
 
             <!-- Liste des consultations -->
             <c:choose>
                 <c:when test="${not empty consultations}">
-                    <div class="row" id="consultationsList">
+                    <div class="space-y-4" id="consultationsList">
                         <c:forEach var="consultation" items="${consultations}">
-                            <div class="col-12 mb-3 consultation-item" data-statut="${consultation.statut}">
-                                <div class="card consultation-card ${consultation.statut == 'RESERVEE' ? 'reservee' : consultation.statut == 'VALIDEE' ? 'validee' : 'terminee'}">
-                                    <div class="card-body">
-                                        <div class="row align-items-center">
-                                            <div class="col-md-2">
-                                                <h6 class="mb-1">
-                                                    <fmt:parseDate value="${consultation.date}" pattern="yyyy-MM-dd" var="parsedDate" />
-                                                    <fmt:formatDate value="${parsedDate}" pattern="dd/MM/yyyy"/>
-                                                </h6>
-                                                <p class="mb-0 text-muted">
-                                                    <i class="bi bi-clock"></i> ${consultation.heure}
-                                                </p>
-                                                <c:if test="${not empty consultation.salle}">
-                                                    <small class="text-muted">
-                                                        <i class="bi bi-geo-alt"></i> ${consultation.salle.nomSalle}
-                                                    </small>
-                                                </c:if>
+                            <div class="consultation-item" data-statut="${consultation.statut}">
+                                <div class="bg-white rounded-xl shadow-md consultation-card ${consultation.statut == 'RESERVEE' ? 'reservee' : consultation.statut == 'VALIDEE' ? 'validee' : 'terminee'}">
+                                    <div class="p-6">
+                                        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                                            <!-- Date et Heure -->
+                                            <div class="md:col-span-2">
+                                                <div class="text-center md:text-left">
+                                                    <p class="text-lg font-bold text-gray-800">
+                                                        <fmt:parseDate value="${consultation.date}" pattern="yyyy-MM-dd" var="parsedDate" />
+                                                        <fmt:formatDate value="${parsedDate}" pattern="dd/MM/yyyy"/>
+                                                    </p>
+                                                    <p class="text-sm text-gray-600 flex items-center justify-center md:justify-start mt-1">
+                                                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                        </svg>
+                                                            ${consultation.heure}
+                                                    </p>
+                                                    <c:if test="${not empty consultation.salle}">
+                                                        <p class="text-xs text-gray-500 flex items-center justify-center md:justify-start mt-1">
+                                                            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                                            </svg>
+                                                                ${consultation.salle.nomSalle}
+                                                        </p>
+                                                    </c:if>
+                                                </div>
                                             </div>
 
-                                            <div class="col-md-3">
-                                                <h6 class="mb-1">Patient</h6>
-                                                <p class="mb-0">
-                                                    <strong>${consultation.patient.prenom} ${consultation.patient.nom}</strong>
+                                            <!-- Patient -->
+                                            <div class="md:col-span-3">
+                                                <p class="text-sm text-gray-500 mb-1">Patient</p>
+                                                <p class="font-semibold text-gray-800">${consultation.patient.prenom} ${consultation.patient.nom}</p>
+                                                <p class="text-sm text-gray-600 flex items-center mt-1">
+                                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                                    </svg>
+                                                        ${consultation.patient.email}
                                                 </p>
-                                                <small class="text-muted">
-                                                    <i class="bi bi-envelope"></i> ${consultation.patient.email}
-                                                </small>
                                             </div>
 
-                                            <div class="col-md-3">
-                                                <h6 class="mb-1">Motif</h6>
-                                                <p class="mb-0">${consultation.motif}</p>
+                                            <!-- Motif -->
+                                            <div class="md:col-span-3">
+                                                <p class="text-sm text-gray-500 mb-1">Motif de consultation</p>
+                                                <p class="text-gray-700">${consultation.motif}</p>
                                                 <c:if test="${not empty consultation.compte_rendu}">
-                                                    <small class="text-success">
-                                                        <i class="bi bi-file-text"></i> Compte-rendu saisi
-                                                    </small>
+                                                    <p class="text-sm text-green-600 flex items-center mt-2">
+                                                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                                        </svg>
+                                                        Compte-rendu saisi
+                                                    </p>
                                                 </c:if>
                                             </div>
 
-                                            <div class="col-md-2">
-                                                <span class="badge
-                                                    <c:choose>
-                                                        <c:when test="${consultation.statut == 'RESERVEE'}">bg-warning</c:when>
-                                                        <c:when test="${consultation.statut == 'VALIDEE'}">bg-primary</c:when>
-                                                        <c:when test="${consultation.statut == 'TERMINEE'}">bg-success</c:when>
-                                                    </c:choose>">
-                                                        ${consultation.statut}
-                                                </span>
+                                            <!-- Statut -->
+                                            <div class="md:col-span-2 text-center">
+                                                    <span class="inline-block px-4 py-2 rounded-full text-sm font-semibold
+                                                        <c:choose>
+                                                            <c:when test="${consultation.statut == 'RESERVEE'}">bg-yellow-100 text-yellow-700</c:when>
+                                                            <c:when test="${consultation.statut == 'VALIDEE'}">bg-blue-100 text-blue-700</c:when>
+                                                            <c:when test="${consultation.statut == 'TERMINEE'}">bg-green-100 text-green-700</c:when>
+                                                        </c:choose>">
+                                                            ${consultation.statut}
+                                                    </span>
                                             </div>
 
-                                            <div class="col-md-2">
-                                                <!-- Actions selon le statut -->
+                                            <!-- Actions -->
+                                            <div class="md:col-span-2">
                                                 <c:choose>
                                                     <c:when test="${consultation.statut == 'RESERVEE'}">
-                                                        <button class="btn btn-success btn-sm mb-1"
-                                                                onclick="accepterConsultation(${consultation.id})">
-                                                            <i class="bi bi-check-lg"></i> Accepter
-                                                        </button>
-                                                        <button class="btn btn-danger btn-sm"
-                                                                onclick="refuserConsultation(${consultation.id})">
-                                                            <i class="bi bi-x-lg"></i> Refuser
-                                                        </button>
+                                                        <div class="flex flex-col space-y-2">
+                                                            <button onclick="accepterConsultation(${consultation.id})" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition flex items-center justify-center">
+                                                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                                                </svg>
+                                                                Accepter
+                                                            </button>
+                                                            <button onclick="refuserConsultation(${consultation.id})" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition flex items-center justify-center">
+                                                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                                                </svg>
+                                                                Refuser
+                                                            </button>
+                                                        </div>
                                                     </c:when>
 
                                                     <c:when test="${consultation.statut == 'VALIDEE'}">
-                                                        <button class="btn btn-primary btn-sm"
-                                                                onclick="ouvrirModalTerminer(${consultation.id})">
-                                                            <i class="bi bi-check-circle"></i> Terminer
+                                                        <button onclick="ouvrirModalTerminer(${consultation.id})" class="w-full bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition flex items-center justify-center">
+                                                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                            </svg>
+                                                            Terminer
                                                         </button>
                                                     </c:when>
 
                                                     <c:when test="${consultation.statut == 'TERMINEE'}">
-                                                        <small class="text-muted">
-                                                            <i class="bi bi-check2-all"></i> Terminée
-                                                        </small>
-                                                        <c:if test="${not empty consultation.compte_rendu}">
-                                                            <br>
-                                                            <button class="btn btn-outline-info btn-sm mt-1"
-                                                                    onclick="voirCompteRendu(${consultation.id})">
-                                                                <i class="bi bi-eye"></i> Voir CR
-                                                            </button>
-                                                        </c:if>
+                                                        <div class="text-center">
+                                                            <p class="text-sm text-green-600 flex items-center justify-center mb-2">
+                                                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                                                </svg>
+                                                                Terminée
+                                                            </p>
+                                                            <c:if test="${not empty consultation.compte_rendu}">
+                                                                <button onclick="voirCompteRendu(${consultation.id})" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium transition flex items-center justify-center">
+                                                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                                                    </svg>
+                                                                    Voir CR
+                                                                </button>
+                                                            </c:if>
+                                                        </div>
                                                     </c:when>
                                                 </c:choose>
                                             </div>
@@ -256,10 +392,12 @@
                 </c:when>
 
                 <c:otherwise>
-                    <div class="text-center py-5">
-                        <i class="bi bi-calendar-x text-muted" style="font-size: 4rem;"></i>
-                        <h3 class="text-muted mt-3">Aucune consultation</h3>
-                        <p class="text-muted">Aucune consultation n'est planifiée pour le moment.</p>
+                    <div class="text-center py-12">
+                        <svg class="w-24 h-24 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                        <h3 class="text-xl font-semibold text-gray-700 mb-2">Aucune consultation</h3>
+                        <p class="text-gray-500">Aucune consultation n'est planifiée pour le moment.</p>
                     </div>
                 </c:otherwise>
             </c:choose>
@@ -268,52 +406,67 @@
 </div>
 
 <!-- Modal pour terminer une consultation -->
-<div class="modal fade" id="modalTerminer" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Terminer la consultation</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+<div id="modalTerminer" class="hidden fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 animate-fadeIn">
+        <div class="bg-gradient-to-r from-blue-500 to-blue-600 px-6 py-4 rounded-t-2xl">
+            <div class="flex justify-between items-center">
+                <h3 class="text-xl font-semibold text-white">Terminer la consultation</h3>
+                <button onclick="fermerModalTerminer()" class="text-white hover:text-gray-200 transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
             </div>
-            <form id="formTerminer" method="post" action="${pageContext.request.contextPath}/docteur/planning">
-                <input type="hidden" name="action" value="terminer">
-                <input type="hidden" name="consultationId" id="consultationId">
-
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label">Compte rendu médical</label>
-                        <textarea class="form-control" name="compteRendu" rows="5"
-                                  placeholder="Diagnostic, traitement prescrit, observations..." required></textarea>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
-                    <button type="submit" class="btn btn-primary">Terminer la consultation</button>
-                </div>
-            </form>
         </div>
+        <form id="formTerminer" method="post" action="${pageContext.request.contextPath}/docteur/planning">
+            <input type="hidden" name="action" value="terminer">
+            <input type="hidden" name="consultationId" id="consultationId">
+
+            <div class="p-6">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Compte rendu médical</label>
+                <textarea class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none resize-none"
+                          name="compteRendu"
+                          rows="6"
+                          placeholder="Diagnostic, traitement prescrit, observations..."
+                          required></textarea>
+                <p class="text-sm text-gray-500 mt-2">Décrivez le diagnostic et les prescriptions effectuées</p>
+            </div>
+            <div class="px-6 pb-6 flex space-x-3">
+                <button type="button" onclick="fermerModalTerminer()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-3 rounded-lg font-medium transition">
+                    Annuler
+                </button>
+                <button type="submit" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-medium transition">
+                    Terminer la consultation
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 
 <!-- Modal pour voir le compte rendu -->
-<div class="modal fade" id="modalVoirCR" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Compte rendu médical</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+<div id="modalVoirCR" class="hidden fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 animate-fadeIn">
+        <div class="bg-gradient-to-r from-green-500 to-green-600 px-6 py-4 rounded-t-2xl">
+            <div class="flex justify-between items-center">
+                <h3 class="text-xl font-semibold text-white">Compte rendu médical</h3>
+                <button onclick="fermerModalVoirCR()" class="text-white hover:text-gray-200 transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
             </div>
-            <div class="modal-body">
-                <div id="contenuCompteRendu"></div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
-            </div>
+        </div>
+        <div class="p-6">
+            <div id="contenuCompteRendu" class="text-gray-700 whitespace-pre-wrap"></div>
+        </div>
+        <div class="px-6 pb-6">
+            <button onclick="fermerModalVoirCR()" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-3 rounded-lg font-medium transition">
+                Fermer
+            </button>
         </div>
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
     function accepterConsultation(consultationId) {
         if (confirm('Accepter cette consultation ?')) {
@@ -359,38 +512,32 @@
 
     function ouvrirModalTerminer(consultationId) {
         document.getElementById('consultationId').value = consultationId;
-        const modal = new bootstrap.Modal(document.getElementById('modalTerminer'));
-        modal.show();
+        document.getElementById('modalTerminer').classList.remove('hidden');
+    }
+
+    function fermerModalTerminer() {
+        document.getElementById('modalTerminer').classList.add('hidden');
     }
 
     function voirCompteRendu(consultationId) {
-        // Pour l'instant, on affiche un message simple
-        // Plus tard, vous pourrez faire un appel AJAX pour récupérer le CR
         document.getElementById('contenuCompteRendu').innerHTML =
-            '<p class="text-muted">Fonctionnalité en cours de développement...</p>' +
-            '<p>Cette fonctionnalité permettra de voir le compte rendu complet de la consultation.</p>';
+            '<p class="text-gray-500 italic">Fonctionnalité en cours de développement...</p>' +
+            '<p class="mt-3">Cette fonctionnalité permettra de voir le compte rendu complet de la consultation #' + consultationId + '.</p>';
 
-        const modal = new bootstrap.Modal(document.getElementById('modalVoirCR'));
-        modal.show();
+        document.getElementById('modalVoirCR').classList.remove('hidden');
+    }
+
+    function fermerModalVoirCR() {
+        document.getElementById('modalVoirCR').classList.add('hidden');
     }
 
     function filtrerParStatut(statut) {
         const consultations = document.querySelectorAll('.consultation-item');
-        const boutons = document.querySelectorAll('.btn-group .btn');
+        const boutons = document.querySelectorAll('.filter-btn');
 
-        // Réinitialiser tous les boutons
-        boutons.forEach(btn => {
-            btn.classList.remove('active');
-            btn.classList.add('btn-outline-' + (btn.classList.contains('btn-outline-warning') ? 'warning' :
-                btn.classList.contains('btn-outline-primary') ? 'primary' : 'success'));
-        });
+        boutons.forEach(btn => btn.classList.remove('active'));
+        event.target.closest('.filter-btn').classList.add('active');
 
-        // Activer le bouton cliqué
-        event.target.classList.remove('btn-outline-warning', 'btn-outline-primary', 'btn-outline-success');
-        event.target.classList.add('btn-warning', 'btn-primary', 'btn-success'.includes(event.target.classList) ? 'btn-success' : 'active');
-        event.target.classList.add('active');
-
-        // Filtrer les consultations
         consultations.forEach(consultation => {
             if (statut === 'all' || consultation.dataset.statut === statut) {
                 consultation.style.display = 'block';
@@ -400,14 +547,16 @@
         });
     }
 
-    // Auto-close alerts after 5 seconds
     setTimeout(() => {
-        const alerts = document.querySelectorAll('.alert');
+        const alerts = document.querySelectorAll('.animate-fadeIn[class*="bg-green-50"], .animate-fadeIn[class*="bg-red-50"]');
         alerts.forEach(alert => {
-            const bsAlert = new bootstrap.Alert(alert);
-            bsAlert.close();
+            setTimeout(() => {
+                alert.style.opacity = '0';
+                alert.style.transition = 'opacity 0.5s';
+                setTimeout(() => alert.remove(), 500);
+            }, 5000);
         });
-    }, 5000);
+    }, 100);
 </script>
 </body>
 </html>
